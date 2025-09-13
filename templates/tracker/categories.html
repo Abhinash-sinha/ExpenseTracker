@@ -1,0 +1,25 @@
+{% extends 'tracker/base.html' %}
+{% block content %}
+<div class="card p-4 shadow-sm">
+  <h4>📂 Categories</h4>
+  <table class="table table-hover mt-3">
+    <thead class="table-light">
+      <tr>
+        <th>Category</th>
+        <th>Total Spent (₹)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for cat, total in totals.items %}
+      <tr>
+        <td><span class="badge bg-primary">{{ cat }}</span></td>
+        <td><strong>{{ total }}</strong></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="2" class="text-center text-muted">No categories yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+

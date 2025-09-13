@@ -1,0 +1,90 @@
+{% extends 'tracker/base.html' %}
+{% block content %}
+<div class="row g-4">
+  <!-- Summary Cards -->
+  <div class="col-md-4">
+    <div class="card p-3 text-center">
+      <h6 class="text-muted">Total Expenses</h6>
+      <h3 class="fw-bold text-danger">₹{{ total_expenses }}</h3>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3 text-center">
+      <h6 class="text-muted">Top Category</h6>
+      <h3 class="fw-bold text-primary">{{ top_category }}</h3>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3 text-center">
+      <h6 class="text-muted">Today’s Spending</h6>
+      <h3 class="fw-bold text-success">₹{{ todays_spending }}</h3>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mt-2">
+  <!-- Expense List -->
+  <div class="col-lg-7">
+    <div class="card p-4">
+      <h5 class="mb-3">📜 Recent Expenses</h5>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Date</th><th>Category</th><th>Amount</th><th>Description</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for e in expenses %}
+            <tr>
+              <td>{{ e.date }}</td>
+              <td><span class="badge bg-info">{{ e.category }}</span></td>
+              <td><strong>₹{{ e.amount }}</strong></td>
+              <td>{{ e.description }}</td>
+              <td>
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'tracker:edit' e.pk %}"><i class="bi bi-pencil"></i></a>
+                <form method="post" action="{% url 'tracker:delete' e.pk %}" style="display:inline">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                </form>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted">No expenses yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="col-lg-5">
+    <div class="card p-4 mb-4">
+      <h5>📊 Monthly Summary</h5>
+      <canvas id="monthlyChart" height="200"></canvas>
+    </div>
+    <div class="card p-4">
+      <h5>📈 Category Breakdown</h5>
+      <canvas id="categoryChart" height="200"></canvas>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Example charts - replace with API data
+  new Chart(document.getElementById('monthlyChart'), {
+    type: 'bar',
+    data: { labels: ["Jan","Feb","Mar"], datasets: [{ data: [5000,7000,4500], backgroundColor: "#0d6efd", borderRadius: 6 }] },
+    options: { plugins: {legend: {display: false}}, scales: { y: { beginAtZero: true } } }
+  });
+
+  new Chart(document.getElementById('categoryChart'), {
+    type: 'doughnut',
+    data: { labels: ["Food","Travel","Bills"], datasets: [{ data: [3000,2000,1500], backgroundColor: ["#198754","#0d6efd","#dc3545"] }] },
+    options: { plugins: {legend: {position: "bottom"}} }
+  });
+</script>
+{% endblock %}
